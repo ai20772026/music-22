@@ -6,15 +6,11 @@ import SwiftUI
 struct NeteasePodcastLibraryShelf: View {
     @AppStorage(HostFeature.podcastLibrary.key) private var podcastsEnabled = true
     @ObservedObject private var store = NeteasePodcastStore.shared
-    @ObservedObject private var settings = SettingsManager.shared
     @Environment(\.openDestination) private var openDestination
     var inset: CGFloat = Theme.Layout.contentInset
 
     var body: some View {
-        if podcastsEnabled && settings.showLibraryPodcastsSection && store.isSignedIn {
-            let sourceItems = store.allPersonalRadios.isEmpty ? store.recommendedRadios : store.allPersonalRadios
-            let items = sourceItems.filter { !settings.isLibraryPodcastHidden(id: $0.id) }
-            let visiblePersonalCount = store.allPersonalRadios.filter { !settings.isLibraryPodcastHidden(id: $0.id) }.count
+        if podcastsEnabled && store.isSignedIn {
             VStack(alignment: .leading, spacing: Theme.Spacing.control) {
                 HStack(spacing: Theme.Spacing.small) {
                     Button {
@@ -27,8 +23,8 @@ struct NeteasePodcastLibraryShelf: View {
                             Text("网易云播客")
                                 .font(Theme.Typography.sectionTitle)
                                 .foregroundStyle(.primary)
-                            if visiblePersonalCount > 0 {
-                                Text("\(visiblePersonalCount)")
+                            if !store.allPersonalRadios.isEmpty {
+                                Text("\(store.allPersonalRadios.count)")
                                     .font(Theme.Typography.secondary.monospacedDigit())
                                     .foregroundStyle(.secondary)
                             }
@@ -70,6 +66,8 @@ struct NeteasePodcastLibraryShelf: View {
                 .padding(.horizontal, inset)
                 .aboveHorizontalScroller()
 
+                let items = (store.allPersonalRadios.isEmpty ? store.recommendedRadios : store.allPersonalRadios)
+                    .filter { !SettingsManager.shared.isLibraryPodcastHidden(id: $0.id) }
                 if store.isLoading && items.isEmpty {
                     ProgressView()
                         .frame(maxWidth: .infinity, minHeight: 110)
@@ -152,7 +150,6 @@ struct NeteasePodcastCoverCard: View {
 
 struct NeteasePodcastsPageView: View {
     @ObservedObject private var store = NeteasePodcastStore.shared
-    @ObservedObject private var settings = SettingsManager.shared
     @Environment(\.openDestination) private var openDestination
     @State private var searchQuery = ""
     @State private var searchResults: [NeteasePodcastRadio] = []
@@ -160,9 +157,6 @@ struct NeteasePodcastsPageView: View {
     @State private var searchError: String?
 
     var body: some View {
-        let visibleSubscribed = store.subscribedRadios.filter { !settings.isLibraryPodcastHidden(id: $0.id) }
-        let visibleCreated = store.createdRadios.filter { !settings.isLibraryPodcastHidden(id: $0.id) }
-        let visibleRecommended = store.recommendedRadios.filter { !settings.isLibraryPodcastHidden(id: $0.id) }
         ScenePreservingScrollView {
             VStack(alignment: .leading, spacing: Theme.Spacing.section) {
                 if !store.isSignedIn {
@@ -176,23 +170,6 @@ struct NeteasePodcastsPageView: View {
                     searchBar
                         .padding(.horizontal, Theme.Layout.contentInset)
 
-                    if !settings.hiddenLibraryPodcastIDs.isEmpty {
-                        HStack {
-                            Text("已隐藏 \(settings.hiddenLibraryPodcastIDs.count) 个播客")
-                                .font(Theme.Typography.caption)
-                                .foregroundStyle(.secondary)
-                            Spacer()
-                            Button("全部显示") {
-                                settings.hiddenLibraryPodcastIDs.removeAll()
-                                ToastCenter.shared.show("已恢复显示全部播客")
-                            }
-                            .font(Theme.Typography.caption.weight(.semibold))
-                            .buttonStyle(.plain)
-                            .foregroundStyle(Theme.accent)
-                        }
-                        .padding(.horizontal, Theme.Layout.contentInset)
-                    }
-
                     if !searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         searchResultSection
                     } else {
@@ -205,17 +182,15 @@ struct NeteasePodcastsPageView: View {
                             }
                             .frame(maxWidth: .infinity, minHeight: 220)
                         } else {
-                            if !visibleSubscribed.isEmpty {
-                                podcastGridSection(title: "我订阅的播客", subtitle: "\(visibleSubscribed.count) 个订阅", radios: visibleSubscribed)
+                            if !store.subscribedRadios.isEmpty {
+                                podcastGridSection(title: "我订阅的播客", subtitle: "\(store.subscribedRadios.count) 个订阅", radios: store.subscribedRadios)
                             }
-                            if !visibleCreated.isEmpty {
-                                podcastGridSection(title: "我创建的播客", subtitle: "\(visibleCreated.count) 个播客", radios: visibleCreated)
+                            if !store.createdRadios.isEmpty {
+                                podcastGridSection(title: "我创建的播客", subtitle: "\(store.createdRadios.count) 个播客", radios: store.createdRadios)
                             }
-                            if visibleSubscribed.isEmpty && visibleCreated.isEmpty {
+                            if store.subscribedRadios.isEmpty && store.createdRadios.isEmpty {
                                 VStack(spacing: 8) {
-                                    Text(store.subscribedRadios.isEmpty && store.createdRadios.isEmpty
-                                         ? "当前网易云账号还没有订阅播客"
-                                         : "订阅和创建的播客已全部隐藏")
+                                    Text("当前网易云账号还没有订阅播客")
                                         .font(.headline)
                                     Text("你可以在上方搜索播客，或浏览下方为你推荐的热门播客")
                                         .font(Theme.Typography.secondary)
@@ -225,8 +200,8 @@ struct NeteasePodcastsPageView: View {
                                 .padding(.vertical, 12)
                                 .padding(.horizontal, Theme.Layout.contentInset)
                             }
-                            if !visibleRecommended.isEmpty {
-                                podcastGridSection(title: "为你推荐的网易云播客", subtitle: "个性化精选", radios: visibleRecommended)
+                            if !store.recommendedRadios.isEmpty {
+                                podcastGridSection(title: "为你推荐的网易云播客", subtitle: "个性化精选", radios: store.recommendedRadios)
                             }
                         }
                     }
@@ -315,28 +290,12 @@ struct NeteasePodcastsPageView: View {
 
             CardGrid {
                 ForEach(radios) { radio in
-                    let isHidden = settings.isLibraryPodcastHidden(id: radio.id)
                     Button {
                         openDestination(.neteasePodcast(radio))
                     } label: {
                         NeteasePodcastCoverCard(radio: radio)
                     }
                     .buttonStyle(.interactiveCard)
-                    .contextMenu {
-                        Button {
-                            settings.setLibraryPodcastHidden(!isHidden, id: radio.id)
-                            ToastCenter.shared.show(
-                                isHidden
-                                    ? "已在音乐库中恢复显示「\(radio.name)」"
-                                    : "已在音乐库中隐藏「\(radio.name)」"
-                            )
-                        } label: {
-                            Label(
-                                isHidden ? "在音乐库中显示" : "在音乐库中隐藏",
-                                systemImage: isHidden ? "eye" : "eye.slash"
-                            )
-                        }
-                    }
                 }
             }
             .padding(.horizontal, Theme.Layout.contentInset)

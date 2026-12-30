@@ -42,7 +42,7 @@ final class AggregateProviderHome: ObservableObject, Identifiable {
         let supportsModes = provider.homeModules.contains(.scenes)
             || provider.platform is any PlatformQishuiFeed
         let saved = supportsModes
-            ? QishuiSceneCache.load(provider: provider, userID: userID) : []
+            ? QishuiSceneCache.load(userID: "\(provider.rawValue):\(userID)") : []
         scenes = saved
         isLoadingScenes = supportsModes && saved.isEmpty
         if SettingsManager.shared.homeSnapshotCacheEnabled {
@@ -202,7 +202,7 @@ final class AggregateProviderHome: ObservableObject, Identifiable {
             scenesError = nil
             if !fresh.isEmpty && fresh != scenes {
                 scenes = fresh
-                QishuiSceneCache.save(fresh, provider: provider, userID: userID)
+                QishuiSceneCache.save(fresh, userID: "\(provider.rawValue):\(userID)")
             }
             success = !fresh.isEmpty
         } catch {

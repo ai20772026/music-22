@@ -423,6 +423,14 @@ final class AggregateRoamingService: ObservableObject {
         }
     }
 
+    // CUSTOM: coda18-port - starts one provider lane for recommendation cards.
+    func playSinglePlatformMode(provider: MusicProvider, modeID: String) {
+        commitSelection([provider.rawValue: [modeID]])
+        Task { @MainActor [weak self] in
+            await self?.startRoaming(in: PlayerService.shared)
+        }
+    }
+
     /// Rich human-readable summary of active platforms, modes & weights (inspired by myMusic `AggregateListenCard`).
     var activeSourcesSummary: String {
         let lanes = activeLanes

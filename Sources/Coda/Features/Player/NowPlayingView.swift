@@ -332,6 +332,12 @@ struct NowPlayingView: View {
                 Label("播放 MV", systemImage: "film")
             }
             .disabled(player.currentTrack == nil || !settings.mvFeatureEnabled)
+        case .transition:
+            Button {
+                onOpenDestination(.settings(.autoMix))
+            } label: {
+                Label("歌曲过渡", systemImage: "arrow.triangle.merge")
+            }
         }
     }
 
@@ -2203,6 +2209,11 @@ struct NowPlayingView: View {
 
         case .mv:
             mvActionBarButton(isPortrait: isPortrait)
+        case .transition:
+            iPadPanelButton("arrow.triangle.merge", label: "歌曲过渡",
+                            selected: settings.automixEnabled || settings.gaplessPlaybackEnabled) {
+                onOpenDestination(.settings(.autoMix))
+            }
         }
     }
 

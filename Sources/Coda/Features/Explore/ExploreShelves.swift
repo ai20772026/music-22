@@ -160,7 +160,8 @@ struct ExploreCategoryView: View {
     }
 }
 
-private enum ExplorePlayback {
+// CUSTOM: coda17-port / CUSTOM: coda18-port - shared by ExploreShelves and provider category pages.
+enum ExplorePlayback {
     @MainActor
     static func play(_ playlist: PlaylistSummary) async {
         do {

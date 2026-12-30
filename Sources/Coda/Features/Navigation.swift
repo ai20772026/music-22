@@ -168,6 +168,8 @@ enum Destination: Hashable {
     case daily
     case toplists
     case providerToplists(MusicProvider)
+    // CUSTOM: coda18-port - Bilibili fallback chart page has no provider toplists API.
+    case bilibiliCharts(MusicProvider)
     case newAlbums
     case recommendedArtists
     case recents
@@ -297,6 +299,8 @@ struct DestinationsModifier: ViewModifier {
             ToplistsView()
         case .providerToplists(let provider):
             ProviderToplistsView(provider: provider)
+        case .bilibiliCharts(let provider):
+            BilibiliChartsView(provider: provider)
         case .newAlbums:
             HomeBrowseView(kind: .albums)
         case .recommendedArtists:
@@ -310,7 +314,7 @@ struct DestinationsModifier: ViewModifier {
         case .collections:
             CollectionsView()
         case .collectionAlbums:
-            CollectionsView(initialTab: .albums)
+            CollectionsView()
         case .recentCollections:
             RecentCollectionsView()
         case .librarySection(let section):
