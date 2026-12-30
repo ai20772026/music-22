@@ -1,0 +1,37 @@
+{
+  "name": "Coda",
+  "subtitle": "Coda 7obu 增强版 · Native music client",
+  "description": "Coda 是独立维护的原生音乐客户端，应用不内置任何音乐平台，平台与音源由用户自行安装的第三方插件提供。iOS IPA 未签名，需通过适用的侧载签名工具安装。\n\nAn independently maintained native music client. No music service is built in; services and audio sources come from third-party plugins you install yourself. The iOS IPA requires signing before installation.",
+  "iconURL": "https://raw.githubusercontent.com/91vrvd/Coda/main/docs/assets/icon.png",
+  "website": "https://github.com/91vrvd/Coda",
+  "tintColor": "#EC4949",
+  "featuredApps": ["wow.caicai.coda"],
+  "apps": [
+    {
+      "name": "Coda",
+      "bundleIdentifier": "wow.caicai.coda",
+      "developerName": "91vrvd",
+      "subtitle": "Coda 7obu 增强版 · Native music client",
+      "localizedDescription": "原生播放、歌词与歌单管理。在「设置 › 插件」安装插件后接入音乐平台，可用功能由插件决定。安装前需对 IPA 签名。\n\nNative playback, lyrics and playlists. Add plugins in Settings to connect music services; available features depend on the plugin. Sign the IPA with an applicable sideloading tool before installation.",
+      "iconURL": "https://raw.githubusercontent.com/91vrvd/Coda/main/docs/assets/icon.png",
+      "tintColor": "#EC4949",
+      "category": "entertainment",
+      "versions": [
+        {
+          "version": "1.7.3",
+          "buildVersion": "140",
+          "marketingVersion": "1.7.3",
+          "date": "2026-12-30",
+          "localizedDescription": "# Coda 7obu 增强版 v1.7.3（Apple · Build 140 · 四端同号同步）\n\n四端统一版本至 **v1.7.3**（iOS / iPadOS / macOS Build `140`），集中修复 GitHub 社区提交的 11 项问题与建议（#68–#78）：\n\n### 一、关键问题修复\n- **#76 iOS 16.4 Folia 动态歌词只显示切换后的首句**：修复 Folia 舞台内 `syncClock` 在播放态（`playing: true`）跳过即时推进 `T(n)`、旧版 WebKit `document.hidden` 阻断 `requestAnimationFrame`、以及 `duration` 变化重建 `CodaFoliaBridge` 的根因；在 iOS 16 禁用异常的 `OffscreenCanvas` 2D 路径并为排版补齐 DOM `<canvas>` 回退；同步过滤非有限时钟数值并记录 JS 异常。（已在 macOS 真实 `WKWebView` iOS 16.4 兼容模拟下通过 5 行连续推进测试，欢迎 iOS 16.4.1 真机反馈确认。）\n- **#68 逐字歌词英文字母 `y`/`v` 左上角提前剥离跳动**：将 `KaraokeGlyphRenderer` 由「整行位图按字宽垂直裁剪」改为按字形/连字簇独立渲染至带边距图块，保留 CoreText 原生排版与字偶距的同时彻底避免斜臂渗入前一个字符切块。\n- **#69 / #70 音质快捷悬浮窗位置偏下且控制栏收起后不关闭**：弹窗改为向上展开（`arrowEdge: .bottom`），打开期间自动暂停竖屏控制栏折叠倒计时，切歌、离开页面或控制栏收起时自动关闭弹窗。\n- **#72 iOS 16 缺失倍速播放/歌曲过渡图标（全仓库 SF Symbols 审计）**：新增 `CodaSymbols` 跨版本映射，补齐倍速播放、歌曲过渡、桌面歌词、Folia 倾斜舞台及无效符号 `film.slash`（改用 `video.slash`）的全量 iOS 16.0 可用图标回退。\n- **#74 自定义字体导入点击无反应**：歌词与舞台设置页改用稳定的 `FilePicker`（`UIDocumentPickerViewController(..., asCopy: true)`），放开 `.ttf`/`.otf`/`.ttc` 选取、优先通过 `CTFontManagerRegisterFontsForURL` 注册，并补充重复导入平滑选中与清晰 Toast 错误提示。\n- **#75 iOS 16 歌曲下载异常与反馈增强**：修复播放页一键下载绕过检查并误报「已开始下载」的问题；未导入/启用自定义音源时明确提示原因；为 iOS 16 弹窗衔接加入延迟防止系统丢弃源选择表单；扩展侧载/TrollStore 后台会话不可用错误码（`-997`/`-3001`/`-1102`）自动回退前台下载。\n- **#78「多选歌曲下载…」点击无反应并恢复歌单多选批量管理**：将多选下载表单从 `Menu` 内部提升至顶层统一托管，修复全站多选下载点不动的问题；歌单页右上角 `...` 新增「多选歌曲」模式，支持全选、批量移出歌单（自有歌单）、批量添加到歌单、批量下一首播放与批量下载。\n\n### 二、界面与体验优化\n- **#77 Safari 极简底栏新增独立搜索放大镜按钮**：展开态右侧新增液态玻璃搜索图标，点击即可进入探索/搜索页，同时保留上滑直达探索手势与滚动自动收缩。\n- **#71 / #73 桌面小组件图标美化与暂停态播控栏**：切歌按钮升级为高清 `backward.fill`/`forward.fill` 胶囊样式；暂停态封面底部新增半透明渐隐播控栏（歌名 + 上一首 / 播放 / 下一首），点击上方封面仍仅打开 App 不改变播放状态。（注：iOS 16 WidgetKit 系统机制限制小组件按钮点击仍会唤起 App，iOS 17+ 支持后台原地切歌。）\n\n---\n\n### 合规与安装提示\n- 本公开版严格遵循 AGPL-3.0，**零内置第三方插件（`.codaplugin`）、零自定义音源脚本（`LX*.json`）、零 `.debug.dylib`、零硬编码密钥、零影视模块**。\n- **Mac**：下载 `Coda-1.7.3-macOS-Universal.zip`，解压拖入「应用程序」覆盖即可（Apple 芯片 / Intel 通用）。\n- **iPhone / iPad**：下载 `Coda-1.7.3-iOS.ipa`（未签名，支持 iOS 16.0+，主 App 与小组件均内嵌 `group.wow.caicai.coda`）。侧载签名时**请勿开启「移除 embedded / Remove extensions」**，或通过 AltStore / SideStore 添加 `altstore.json` 源覆盖更新（数据不会丢失）。\n- 遇到任何新问题或真机验证反馈，欢迎前往 [GitHub Issues](https://github.com/91vrvd/Coda/issues) 留言！",
+          "downloadURL": "https://github.com/91vrvd/Coda/releases/download/v1.7.3/Coda-1.7.3-iOS.ipa",
+          "size": 27035220,
+          "minOSVersion": "16.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    }
+  ]
+}
