@@ -1,5 +1,26 @@
 import SwiftUI
 import CodaCore
+import Combine
+
+// CUSTOM: coda17-port / CUSTOM: coda18-port - keep the iOS root appearance reactive.
+@MainActor
+final class IOSAppRootAppearance: ObservableObject {
+    static let shared = IOSAppRootAppearance()
+
+    @Published private(set) var colorScheme: ColorScheme?
+    private var cancellable: AnyCancellable?
+
+    private init() {
+        let settings = SettingsManager.shared
+        colorScheme = settings.appearance.colorScheme
+        cancellable = settings.$appearance
+            .map(\.colorScheme)
+            .removeDuplicates()
+            .sink { [weak self] scheme in
+                self?.colorScheme = scheme
+            }
+    }
+}
 
 @main
 struct CodaIOSApp: App {
