@@ -1,6 +1,5 @@
 import SwiftUI
 import CodaCore
-import Combine
 
 // CUSTOM: coda17-port / CUSTOM: coda18-port - keep the iOS root appearance reactive.
 @MainActor
@@ -8,17 +7,30 @@ final class IOSAppRootAppearance: ObservableObject {
     static let shared = IOSAppRootAppearance()
 
     @Published private(set) var colorScheme: ColorScheme?
-    private var cancellable: AnyCancellable?
+    private var appearanceObserver: NSObjectProtocol?
 
     private init() {
-        let settings = SettingsManager.shared
-        colorScheme = settings.appearance.colorScheme
-        cancellable = settings.$appearance
-            .map(\.colorScheme)
-            .removeDuplicates()
-            .sink { [weak self] scheme in
-                self?.colorScheme = scheme
+        updateAppearance()
+        appearanceObserver = NotificationCenter.default.addObserver(
+            forName: UserDefaults.didChangeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.updateAppearance()
             }
+        }
+    }
+
+    private func updateAppearance() {
+        switch UserDefaults.standard.string(forKey: "settings.appearance") {
+        case "light":
+            colorScheme = .light
+        case "dark":
+            colorScheme = .dark
+        default:
+            colorScheme = nil
+        }
     }
 }
 
