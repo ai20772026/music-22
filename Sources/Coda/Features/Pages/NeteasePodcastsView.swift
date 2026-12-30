@@ -1,5 +1,34 @@
 import SwiftUI
 
+// CUSTOM: coda17-port / CUSTOM: coda18-port - iOS library platform-name index entry.
+struct NeteasePodcastLibraryIndexRow: View {
+    var inset: CGFloat = Theme.Layout.contentInset
+    @Environment(\.openDestination) private var openDestination
+
+    var body: some View {
+        Button {
+            openDestination(.neteasePodcasts)
+        } label: {
+            HStack(spacing: Theme.Spacing.small) {
+                Image(systemName: "dot.radiowaves.left.and.right")
+                    .foregroundStyle(MusicProvider.netease.palette[0])
+                Text("网易云播客")
+                    .font(Theme.Typography.sectionTitle.weight(.medium))
+                    .foregroundStyle(.primary)
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+            .padding(.horizontal, inset)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("neteasePodcastLibraryIndex")
+    }
+}
+
 // MARK: - Library Embedded Shelf (NetEase Platform)
 
 /// Compact NetEase personal podcast shelf embedded directly inside the NetEase library area.
